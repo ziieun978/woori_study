@@ -1,0 +1,47 @@
+# ===== 모델 가중치 =====
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.h5
+*.safetensors
+
+# ===== 이미지 / 영상 =====
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.webp
+*.tif
+*.tiff
+*.mp4
+*.avi
+*.mov
+
+# ===== YOLO 학습 결과 =====
+runs/
+
+# ===== 민감 정보 =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+credentials.json
+config.local.*
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ===== OS / 에디터 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

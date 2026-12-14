@@ -18,6 +18,8 @@
 *.mp4
 *.avi
 *.mov
+# ===== Data =====
+*.csv
 
 # ===== YOLO 학습 결과 =====
 runs/
@@ -48,3 +50,6 @@ desktop.ini
 
 # ===== YOLO 라벨 =====
 04_data/captured_images/*.txt
+04_data/v04_05_schedule_lab_answer.py
+kaggle
+05__yolo/01_basic/make_cls_yolo_model

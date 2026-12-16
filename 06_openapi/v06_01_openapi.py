@@ -1,0 +1,14 @@
+import os
+from dotenv import load_dotenv
+
+# load_dotenv()
+# key = os.getenv("ITS_API_KEY")
+
+# url_cctv = (
+#     f"https://openapi.its.go.kr:9443/cctvInfo"
+#     f"?apiKey={key}&type={road_type}&cctvType=1"
+#     f"&minX={minX}&maxX={maxX}"
+#     f"&minY={minY}&maxY={maxY}"
+#     f"&getType={getType}"
+# )
+

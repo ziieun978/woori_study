@@ -1,0 +1,5 @@
+{
+  "name": "stock-plugin",
+  "version": "0.1.0",
+  "description": "오늘 증시 요약: KRX에서 KOSPI/KOSDAQ을 가져와 터미널과 카카오톡 나와의 채팅으로 전달"
+}

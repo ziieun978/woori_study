@@ -1,0 +1,11 @@
+{
+  "name": "stock-plugin",
+  "owner": { "name": "ziieun978" },
+  "plugins": [
+    {
+      "name": "stock-plugin",
+      "source": "./plugins/stock-plugin",
+      "description": "오늘 증시 요약 (KRX 수집 → 터미널 + 카카오톡 나와의 채팅)"
+    }
+  ]
+}

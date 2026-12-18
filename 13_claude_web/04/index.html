@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈금 계산기 - BMI와 환율</title>
+<style>
+  :root {
+    --bg: #E9ECEF;
+    --ink: #14213D;
+    --ink-soft: #4A5568;
+    --teal: #1F8A8A;
+    --orange: #B85A0C;
+    --orange-fill: #E07A1F;
+    --face: #FFFFFF;
+    --line: #C9CFD6;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.6;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 40px;
+  }
+  main { width: 100%; max-width: 480px; }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 12px 0 4px;
+  }
+  .sub { margin: 0 0 20px; color: var(--ink-soft); font-size: .95rem; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: -1px; position: relative; z-index: 1; }
+  .tab {
+    flex: 1;
+    font: inherit;
+    font-weight: 700;
+    padding: 12px 8px;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .tab[aria-selected="true"] { background: var(--face); color: var(--ink); }
+
+  .panel {
+    background: var(--face);
+    border: 1px solid var(--line);
+    border-radius: 0 0 14px 14px;
+    padding: 24px 20px 28px;
+  }
+  .panel[hidden] { display: none; }
+
+  .field { margin-bottom: 18px; }
+  label, .legend { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+  .input-wrap { position: relative; }
+  input, select {
+    width: 100%;
+    font: inherit;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    padding: 12px 44px 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+  }
+  select { padding-right: 14px; }
+  .unit {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-soft); pointer-events: none;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--orange); }
+
+  .actions { display: flex; gap: 10px; margin-top: 4px; }
+  button.primary, button.ghost {
+    font: inherit; font-weight: 700; padding: 13px 18px; border-radius: 10px; cursor: pointer;
+  }
+  button.primary { flex: 1; background: var(--ink); color: #fff; border: 1.5px solid var(--ink); }
+  button.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  button.primary:hover { background: #0d1830; }
+
+  .error { color: var(--orange); font-weight: 600; font-size: .92rem; margin: 10px 0 0; min-height: 1.4em; }
+
+  .result { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .result:empty { display: none; }
+  .big {
+    font-size: 3.4rem; font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+  .big small { font-size: 1.1rem; font-weight: 600; color: var(--ink-soft); letter-spacing: 0; margin-left: 6px; }
+  .verdict { font-size: 1.15rem; font-weight: 700; margin: 6px 0 0; }
+  .note { color: var(--ink-soft); font-size: .9rem; margin: 8px 0 0; }
+
+  /* BMI scale */
+  .scale { margin: 26px 0 6px; position: relative; padding-top: 22px; }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; }
+  .bar span { display: block; height: 100%; }
+  .s1 { width: 17.5%; background: #8FB8D8; }
+  .s2 { width: 22.5%; background: var(--teal); }
+  .s3 { width: 10%; background: #E8B04A; }
+  .s4 { width: 50%; background: var(--orange-fill); }
+  .marker {
+    position: absolute; top: 0; left: 0;
+    width: 0; transform: translateX(0);
+    transition: left .7s cubic-bezier(.2,.8,.2,1);
+  }
+  .marker::before {
+    content: ""; position: absolute; left: -7px; top: 0;
+    border: 7px solid transparent; border-top: 11px solid var(--ink); border-bottom: 0;
+  }
+  .ticks { position: relative; height: 22px; margin-top: 6px; font-size: .78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .ticks span { position: absolute; transform: translateX(-50%); }
+
+  .dir { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 18px; }
+  .dir button {
+    font: inherit; font-weight: 600; padding: 10px 6px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--line); background: transparent; color: var(--ink-soft);
+  }
+  .dir button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+  .asof { color: var(--ink-soft); font-size: .85rem; margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marker { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>눈금 계산기</h1>
+  <p class="sub">몸무게 지수와 환율을 바로 확인하세요.</p>
+
+  <div class="tabs" role="tablist" aria-label="계산기 종류">
+    <button class="tab" role="tab" id="tab-bmi" aria-controls="panel-bmi" aria-selected="true">BMI</button>
+    <button class="tab" role="tab" id="tab-fx" aria-controls="panel-fx" aria-selected="false" tabindex="-1">환율</button>
+  </div>
+
+  <!-- BMI -->
+  <section class="panel" id="panel-bmi" role="tabpanel" aria-labelledby="tab-bmi">
+    <form id="bmi-form" novalidate>
+      <div class="row">
+        <div class="field">
+          <label for="height">키</label>
+          <div class="input-wrap">
+            <input id="height" inputmode="decimal" autocomplete="off" placeholder="170">
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="weight">몸무게</label>
+          <div class="input-wrap">
+            <input id="weight" inputmode="decimal" autocomplete="off" placeholder="65">
+            <span class="unit">kg</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary">BMI 계산</button>
+        <button type="button" class="ghost" id="bmi-reset">지우기</button>
+      </div>
+      <p class="error" id="bmi-error" role="alert"></p>
+    </form>
+    <div class="result" id="bmi-result" aria-live="polite"></div>
+  </section>
+
+  <!-- 환율 -->
+  <section class="panel" id="panel-fx" role="tabpanel" aria-labelledby="tab-fx" hidden>
+    <form id="fx-form" novalidate>
+      <div class="dir" role="group" aria-label="변환 방향">
+        <button type="button" id="dir-to-krw" aria-pressed="true">외화 → 원</button>
+        <button type="button" id="dir-from-krw" aria-pressed="false">원 → 외화</button>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="amount" id="amount-label">금액</label>
+          <input id="amount" inputmode="decimal" autocomplete="off" placeholder="100" style="padding-right:14px">
+        </div>
+        <div class="field">
+          <label for="currency">통화</label>
+          <select id="currency"></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="primary">환전 계산</button>
+        <button type="button" class="ghost" id="fx-reset">지우기</button>
+      </div>
+      <p class="error" id="fx-error" role="alert"></p>
+    </form>
+    <div class="result" id="fx-result" aria-live="polite"></div>
+    <p class="asof" id="asof"></p>
+  </section>
+</main>
+
+<script>
+  // ===== 환율 설정: 여기 숫자를 직접 고치면 됩니다 (실시간이 아닌 예시 값) =====
+  const RATE_DATE = "2026-12-17";
+  const RATES = {
+    USD: { name: "미국 달러 (USD)", unit: 1,   krw: 1450 },
+    JPY: { name: "일본 엔 (JPY)",   unit: 100, krw: 950  },  // 100엔당 원
+    EUR: { name: "유로 (EUR)",      unit: 1,   krw: 1700 },
+    CNY: { name: "중국 위안 (CNY)", unit: 1,   krw: 200  }
+  };
+  // ===========================================================================
+
+  const $ = (id) => document.getElementById(id);
+
+  // --- 탭 ---
+  const tabs = [$("tab-bmi"), $("tab-fx")];
+  function selectTab(tab) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const next = tabs[(i + 1) % tabs.length];
+        selectTab(next); next.focus();
+      }
+    });
+  });
+
+  const num = (v) => parseFloat(String(v).replace(/,/g, "").trim());
+
+  // --- BMI ---
+  const SCALE_MIN = 15, SCALE_MAX = 35;
+  function bmiGroup(b) {
+    if (b < 18.5) return { label: "저체중", color: "#2F6E9E" };
+    if (b < 23)   return { label: "정상",   color: "#1F8A8A" };
+    if (b < 25)   return { label: "과체중", color: "#8A5E00" };
+    return { label: "비만", color: "#B85A0C" };
+  }
+
+  function showError(id, inputIds, msg) {
+    $(id).textContent = msg;
+    inputIds.forEach((i) => $(i).setAttribute("aria-invalid", msg ? "true" : "false"));
+  }
+
+  $("bmi-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const h = num($("height").value), w = num($("weight").value);
+    const out = $("bmi-result");
+    showError("bmi-error", ["height", "weight"], "");
+    if (isNaN(h) || isNaN(w)) {
+      out.innerHTML = "";
+      return showError("bmi-error", ["height", "weight"], "키와 몸무게를 숫자로 입력해 주세요.");
+    }
+    if (h < 100 || h > 250) {
+      out.innerHTML = "";
+      return showError("bmi-error", ["height"], "키는 100~250cm 사이로 입력해 주세요.");
+    }
+    if (w < 20 || w > 300) {
+      out.innerHTML = "";
+      return showError("bmi-error", ["weight"], "몸무게는 20~300kg 사이로 입력해 주세요.");
+    }
+    const bmi = w / Math.pow(h / 100, 2);
+    const g = bmiGroup(bmi);
+    const pos = Math.min(1, Math.max(0, (bmi - SCALE_MIN) / (SCALE_MAX - SCALE_MIN))) * 100;
+    const tick = (v) => `<span style="left:${(v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100}%">${v}</span>`;
+    out.innerHTML = `
+      <p class="big">${bmi.toFixed(1)}<small>kg/m²</small></p>
+      <p class="verdict" style="color:${g.color}">${g.label}</p>
+      <div class="scale" aria-hidden="true">
+        <div class="marker" id="marker" style="left:0%"></div>
+        <div class="bar"><span class="s1"></span><span class="s2"></span><span class="s3"></span><span class="s4"></span></div>
+        <div class="ticks">${tick(18.5)}${tick(23)}${tick(25)}</div>
+      </div>
+      <p class="note">대한비만학회 기준(아시아-태평양)입니다. 근육량이나 나이는 반영하지 않는 참고용 수치예요.</p>`;
+    // 눈금 마커를 0에서 목표 위치로 이동
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const m = $("marker"); if (m) m.style.left = pos + "%";
+    }));
+  });
+
+  $("bmi-reset").addEventListener("click", () => {
+    $("height").value = ""; $("weight").value = "";
+    $("bmi-result").innerHTML = "";
+    showError("bmi-error", ["height", "weight"], "");
+    $("height").focus();
+  });
+
+  // --- 환율 ---
+  let toKrw = true;
+  const cur = $("currency");
+  Object.entries(RATES).forEach(([code, r]) => {
+    const o = document.createElement("option");
+    o.value = code; o.textContent = r.name; cur.appendChild(o);
+  });
+  $("asof").textContent = `기준일 ${RATE_DATE}의 예시 환율이에요. 실시간 값이 아니니 실제 환전 전에 은행 고시 환율을 확인하세요.`;
+
+  function setDir(v) {
+    toKrw = v;
+    $("dir-to-krw").setAttribute("aria-pressed", v);
+    $("dir-from-krw").setAttribute("aria-pressed", !v);
+    $("amount-label").textContent = v ? "금액 (외화)" : "금액 (원)";
+    $("fx-result").innerHTML = "";
+  }
+  $("dir-to-krw").addEventListener("click", () => setDir(true));
+  $("dir-from-krw").addEventListener("click", () => setDir(false));
+
+  const fmt = (n, d) => n.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  $("fx-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const a = num($("amount").value);
+    const out = $("fx-result");
+    showError("fx-error", ["amount"], "");
+    if (isNaN(a) || a <= 0) {
+      out.innerHTML = "";
+      return showError("fx-error", ["amount"], "0보다 큰 금액을 숫자로 입력해 주세요.");
+    }
+    const code = cur.value, r = RATES[code];
+    const perUnit = r.krw / r.unit; // 외화 1단위당 원
+    const unitText = r.unit === 1 ? `1 ${code}` : `${r.unit} ${code}`;
+    let main, sub;
+    if (toKrw) {
+      main = `${fmt(a * perUnit, 0)}<small>원</small>`;
+      sub = `${fmt(a, 2)} ${code}`;
+    } else {
+      main = `${fmt(a / perUnit, 2)}<small>${code}</small>`;
+      sub = `${fmt(a, 0)}원`;
+    }
+    out.innerHTML = `
+      <p class="note" style="margin:0 0 4px">${sub}은(는)</p>
+      <p class="big">${main}</p>
+      <p class="note">적용 환율: ${unitText} = ${fmt(r.krw, 0)}원</p>`;
+  });
+
+  $("fx-reset").addEventListener("click", () => {
+    $("amount").value = "";
+    $("fx-result").innerHTML = "";
+    showError("fx-error", ["amount"], "");
+    $("amount").focus();
+  });
+</script>
+</body>
+</html>

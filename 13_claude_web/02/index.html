@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공학용 계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="calc">
+    <div class="display">
+      <div class="top-row">
+        <button class="mode" id="angleMode" data-action="angle" title="각도 단위 전환">DEG</button>
+        <div class="expr" id="expr"></div>
+      </div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="keys">
+      <button class="fn" data-in="sin(">sin</button>
+      <button class="fn" data-in="cos(">cos</button>
+      <button class="fn" data-in="tan(">tan</button>
+      <button class="fn" data-in="log(">log</button>
+      <button class="fn" data-in="ln(">ln</button>
+
+      <button class="fn" data-in="√(">√</button>
+      <button class="fn" data-in="^2">x²</button>
+      <button class="fn" data-in="^">xʸ</button>
+      <button class="fn" data-in="1/(">1/x</button>
+      <button class="fn" data-in="!">n!</button>
+
+      <button class="fn" data-in="π">π</button>
+      <button class="fn" data-in="e">e</button>
+      <button class="fn" data-in="(">(</button>
+      <button class="fn" data-in=")">)</button>
+      <button class="fn" data-in="%">%</button>
+
+      <button class="clear" data-action="clear">C</button>
+      <button class="clear" data-action="back">⌫</button>
+      <button class="op" data-in="÷">÷</button>
+      <button class="op" data-in="×">×</button>
+      <button class="op" data-in="−">−</button>
+
+      <button data-in="7">7</button>
+      <button data-in="8">8</button>
+      <button data-in="9">9</button>
+      <button class="op tall" data-in="+">+</button>
+      <button class="eq tall" data-action="equal">=</button>
+
+      <button data-in="4">4</button>
+      <button data-in="5">5</button>
+      <button data-in="6">6</button>
+
+      <button data-in="1">1</button>
+      <button data-in="2">2</button>
+      <button data-in="3">3</button>
+
+      <button data-in="0">0</button>
+      <button data-in=".">.</button>
+
+      <button data-action="neg" class="wide2">±</button>
+      <button data-action="ans" class="wide3">Ans</button>
+    </div>
+
+    <ul class="history" id="history"></ul>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

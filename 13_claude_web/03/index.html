@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대출 이자 계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>대출 이자 계산기</h1>
+
+    <form id="loan-form" novalidate>
+      <label>
+        대출 원금 (원)
+        <input type="text" id="principal" inputmode="numeric" placeholder="예: 10,000,000" autocomplete="off">
+      </label>
+      <label>
+        연 이자율 (%)
+        <input type="text" id="rate" inputmode="decimal" placeholder="예: 5" autocomplete="off">
+      </label>
+      <label>
+        대출 기간 (개월)
+        <input type="text" id="months" inputmode="numeric" placeholder="예: 12" autocomplete="off">
+      </label>
+      <label>
+        상환 방식
+        <select id="method">
+          <option value="annuity">원리금균등</option>
+          <option value="principal">원금균등</option>
+          <option value="bullet">만기일시</option>
+        </select>
+      </label>
+      <button type="submit">계산하기</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <section id="result" class="result" hidden>
+      <div class="cards">
+        <div class="card">
+          <span id="first-label">월 납입액</span>
+          <strong id="first-payment"></strong>
+        </div>
+        <div class="card">
+          <span>총 이자</span>
+          <strong id="total-interest"></strong>
+        </div>
+        <div class="card">
+          <span>총 상환액</span>
+          <strong id="total-payment"></strong>
+        </div>
+      </div>
+
+      <h2>월별 상환표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>회차</th><th>납입액</th><th>원금</th><th>이자</th><th>잔액</th></tr>
+          </thead>
+          <tbody id="schedule"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
